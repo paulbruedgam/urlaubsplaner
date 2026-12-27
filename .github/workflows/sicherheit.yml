@@ -1,0 +1,43 @@
+---
+name: Sicherheit
+
+# Sucht mit Gitleaks nach Zugangsdaten in der ganzen Historie des Zweigs. Fehlalarme kommen mit
+# ihrem Fingerabdruck und einer Begründung in .gitleaksignore.
+# Öffentliches Repository: nur Rechner von GitHub, nie ein eigener Runner.
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sicherheit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  geheimnisse:
+    name: Zugangsdaten (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Feste Version mit Prüfsumme. Neue Versionen frühestens sieben Tage nach Erscheinen eintragen.
+      - name: Gitleaks laden
+        env:
+          VERSION: 8.30.1
+          SUMME: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SUMME  gitleaks.tar.gz" | sha256sum -c --quiet
+          tar xzf gitleaks.tar.gz gitleaks
+      # Nur dieser Zweig: Auf einem eigenen Runner können Commits anderer Zweige liegen
+      - name: Ganze Historie prüfen
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner --log-opts="--full-history HEAD" .'
