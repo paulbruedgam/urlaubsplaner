@@ -1,0 +1,10 @@
+# Hält Abhängigkeiten aktuell. Für Actions, die auf Commits festgelegt sind, meldet GitHub keine
+# Schwachstellen, deshalb sind die Updates hier der einzige Hinweis.
+# cooldown wartet neue Veröffentlichungen ab und gilt nicht für Sicherheitsupdates.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ["*"] } }
