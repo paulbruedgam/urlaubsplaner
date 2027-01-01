@@ -1,0 +1,26 @@
+{
+  "api": 0,
+  "jahr": 2036,
+  "quelle": "OpenHolidays API (https://www.openholidaysapi.org), Overrides aus KMK-Tabelle und Landesseiten, soweit vorhanden",
+  "stand": "2027-01-01",
+  "hinweis": "Für 16 von 16 Bundesländern liegen noch keine Ferientermine vor.",
+  "fehlend": [
+    "BW",
+    "BY",
+    "BE",
+    "BB",
+    "HB",
+    "HH",
+    "HE",
+    "MV",
+    "NI",
+    "NW",
+    "RP",
+    "SL",
+    "SN",
+    "ST",
+    "SH",
+    "TH"
+  ],
+  "ferien": {}
+}
